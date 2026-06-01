@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hazugság vagy Igazság?</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="container">
+
+  <!-- ===== PROFIL VÁLASZTÓ ===== -->
+  <div id="picker-screen" class="screen">
+    <div class="picker-hero">
+      <div class="menu-logo">🤔</div>
+      <h2>Ki játszik?</h2>
+      <p>Válassz egy profilt, vagy hozz létre újat!</p>
+    </div>
+    <div id="profiles-list"></div>
+    <button class="btn-new-profile" onclick="openNewProfileModal()">➕ Új profil létrehozása</button>
+  </div>
+
+  <!-- ===== FŐMENÜ ===== -->
+  <div id="start-screen" class="screen">
+
+    <!-- AKTÍV PROFIL SÁV -->
+    <div class="active-profile-bar">
+      <span class="ap-avatar" id="active-avatar">🦊</span>
+      <div class="ap-info">
+        <div class="ap-name" id="active-name">Játékos</div>
+        <div class="ap-rank" id="active-rank">🌱 Kezdő</div>
+      </div>
+      <button class="btn-switch" onclick="showPicker()">⇄ Váltás</button>
+    </div>
+
+    <div class="menu-hero">
+      <div class="menu-logo">🤔</div>
+      <h1>Hazugság vagy Igazság?</h1>
+      <p class="menu-desc">Döntsd el – igaz vagy hamis?</p>
+    </div>
+
+    <!-- PROFIL KÁRTYA -->
+    <div class="profile-card">
+      <div class="profile-left">
+        <div class="profile-avatar" id="profile-avatar">🧠</div>
+        <div class="profile-info">
+          <div class="profile-rank" id="profile-rank">Kezdő</div>
+          <div class="profile-xp-bar-wrap">
+            <div class="profile-xp-bar" id="profile-xp-bar"></div>
+          </div>
+          <div class="profile-xp-label" id="profile-xp-label">0 / 100 XP</div>
+        </div>
+      </div>
+      <div class="profile-stats-row">
+        <div class="pstat"><span class="pstat-num" id="ps-games">0</span><span class="pstat-label">Meccs</span></div>
+        <div class="pstat"><span class="pstat-num green" id="ps-correct">0</span><span class="pstat-label">Helyes</span></div>
+        <div class="pstat"><span class="pstat-num blue" id="ps-accuracy">0%</span><span class="pstat-label">Pontosság</span></div>
+        <div class="pstat"><span class="pstat-num yellow" id="ps-streak">0</span><span class="pstat-label">Legjobb sor</span></div>
+        <div class="pstat"><span class="pstat-num purple" id="ps-xp">0</span><span class="pstat-label">Össz XP</span></div>
+      </div>
+    </div>
+
+    <!-- KATEGÓRIA -->
+    <div class="menu-section">
+      <h3 class="section-title">📂 Kategória</h3>
+      <div class="option-grid" id="category-grid">
+        <button class="option-card selected" data-value="all" onclick="selectOption('category-grid',this)"><span class="opt-icon">🌍</span><span class="opt-label">Minden</span></button>
+        <button class="option-card" data-value="science" onclick="selectOption('category-grid',this)"><span class="opt-icon">🔬</span><span class="opt-label">Tudomány</span></button>
+        <button class="option-card" data-value="history" onclick="selectOption('category-grid',this)"><span class="opt-icon">📜</span><span class="opt-label">Történelem</span></button>
+        <button class="option-card" data-value="nature" onclick="selectOption('category-grid',this)"><span class="opt-icon">🌿</span><span class="opt-label">Természet</span></button>
+        <button class="option-card" data-value="fun" onclick="selectOption('category-grid',this)"><span class="opt-icon">😄</span><span class="opt-label">Érdekességek</span></button>
+      </div>
+    </div>
+
+    <!-- NEHÉZSÉG -->
+    <div class="menu-section">
+      <h3 class="section-title">⚡ Nehézség</h3>
+      <div class="option-grid" id="difficulty-grid">
+        <button class="option-card selected" data-value="all" onclick="selectOption('difficulty-grid',this)"><span class="opt-icon">🌍</span><span class="opt-label">Minden szint</span></button>
+        <button class="option-card diff-easy" data-value="easy" onclick="selectOption('difficulty-grid',this)"><span class="opt-icon">😊</span><span class="opt-label">Könnyű</span><span class="opt-sub">Közismert tények</span></button>
+        <button class="option-card diff-medium" data-value="medium" onclick="selectOption('difficulty-grid',this)"><span class="opt-icon">🤔</span><span class="opt-label">Közepes</span><span class="opt-sub">Kicsit trükkös</span></button>
+        <button class="option-card diff-hard" data-value="hard" onclick="selectOption('difficulty-grid',this)"><span class="opt-icon">🔥</span><span class="opt-label">Nehéz</span><span class="opt-sub">Igazi kihívás</span></button>
+      </div>
+    </div>
+
+    <button class="btn btn-play" onclick="startGame()">▶ Játék indítása</button>
+    <button class="btn btn-profile" onclick="window.location.href='profil.html'">👤 Részletes profil megtekintése</button>
+    <div class="menu-footer">🎯 <strong id="q-count-preview">300</strong> kérdés elérhető</div>
+  </div>
+
+  <!-- ===== JÁTÉK KÉPERNYŐ ===== -->
+  <div id="game-screen" class="screen">
+    <header class="game-header">
+      <button class="btn-home" onclick="goHome()">🏠</button>
+      <div class="score-board">
+        <span class="score-item correct">✅ <span id="correct-count">0</span></span>
+        <span class="score-item wrong">❌ <span id="wrong-count">0</span></span>
+        <span class="score-item total">📋 <span id="question-num">1</span>/<span id="total-questions">0</span></span>
+      </div>
+      <div class="diff-badge" id="diff-badge">😊 Könnyű</div>
+    </header>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="question-card" id="question-card">
+      <div class="category-badge" id="category-badge">🔬 Tudomány</div>
+      <p class="question-text" id="question-text">Töltés...</p>
+    </div>
+    <div class="explanation-box" id="explanation-box"></div>
+    <div class="buttons">
+      <button class="btn btn-true" id="btn-true" onclick="answer(true)">✅ IGAZ</button>
+      <button class="btn btn-false" id="btn-false" onclick="answer(false)">❌ HAMIS</button>
+    </div>
+    <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none;">Következő ➡️</button>
+  </div>
+
+  <!-- ===== EREDMÉNY KÉPERNYŐ ===== -->
+  <div id="result-screen" class="screen">
+    <div class="result-card">
+      <div class="result-icon" id="result-icon">🏆</div>
+      <h2 id="result-title">Játék vége!</h2>
+      <p id="result-message"></p>
+      <div class="result-xp-box" id="result-xp-box"></div>
+      <div class="result-stats">
+        <div class="stat"><span class="stat-num green" id="final-correct">0</span><span class="stat-label">Helyes</span></div>
+        <div class="stat"><span class="stat-num red" id="final-wrong">0</span><span class="stat-label">Helytelen</span></div>
+        <div class="stat"><span class="stat-num blue" id="final-percent">0%</span><span class="stat-label">Pontosság</span></div>
+        <div class="stat"><span class="stat-num yellow" id="final-xp">+0</span><span class="stat-label">XP nyerve</span></div>
+      </div>
+      <button class="btn btn-play" onclick="restartGame()">🔄 Újra játszom!</button>
+      <button class="btn btn-secondary" onclick="goHome()">🏠 Főmenü</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== ÚJ PROFIL MODAL ===== -->
+<div id="new-profile-modal" class="modal-overlay" style="display:none;" onclick="modalOverlayClick(event)">
+  <div class="modal-box">
+    <h3>✨ Új profil létrehozása</h3>
+    <div class="modal-label">Neved (max. 24 karakter)</div>
+    <input type="text" id="new-profile-name" class="modal-input" maxlength="24" placeholder="Írd be a neved..."
+      onkeydown="if(event.key==='Enter') submitNewProfile()" />
+    <div class="modal-label">Válassz avatart</div>
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <div class="modal-label">PIN kód <span style="color:rgba(255,255,255,.4);font-weight:400;text-transform:none;letter-spacing:0">(opcionális, 4 szám – védi a profilodat)</span></div>
+    <div class="pin-row">
+      <input type="password" id="new-profile-pin" class="modal-input pin-input-half" maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="PIN (pl. 1234)" />
+      <input type="password" id="new-profile-pin2" class="modal-input pin-input-half" maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="PIN megerősítés"
+        onkeydown="if(event.key==='Enter') submitNewProfile()" />
+    </div>
+    <div id="pin-match-error" class="modal-error" style="display:none;"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeNewProfileModal()">Mégse</button>
+      <button class="modal-submit" id="modal-submit-btn" onclick="submitNewProfile()">Létrehozás ✔</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PIN ELLENŐRZŐ MODAL ===== -->
+<div id="pin-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-box pin-modal-box">
+    <div class="pin-modal-avatar" id="pin-modal-avatar">🔒</div>
+    <h3 id="pin-modal-title">PIN megadása</h3>
+    <p class="pin-modal-sub">Add meg a 4 jegyű PIN kódot a belépéshez.</p>
+    <div id="pin-lock-msg" class="pin-lock-msg" style="display:none;"></div>
+
+    <div class="pin-dots" id="pin-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span>
+      <span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <input type="password" id="pin-input" class="pin-hidden-input" maxlength="4" inputmode="numeric" pattern="\d{4}"
+      oninput="updatePinDots()" onkeydown="if(event.key==='Enter') submitPin()" autocomplete="off" />
+    <div class="pin-numpad" id="pin-numpad"></div>
+    <div id="pin-error" class="modal-error" style="display:none;"></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button class="modal-cancel" onclick="closePinModal()">Mégse</button>
+      <button class="modal-submit" id="pin-submit-btn" onclick="submitPin()">Belépés 🔓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script src="questions.js"></script>
+<script src="profiles.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
